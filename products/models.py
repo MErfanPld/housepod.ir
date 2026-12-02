@@ -55,6 +55,31 @@ class Category(models.Model):
         return reverse("products:product_list_by_category", kwargs={"slug": self.slug})
 
 
+class Flavor(models.Model):
+    name = models.CharField(
+        max_length=100,
+        unique=True,
+        verbose_name="نام طعم"
+    )
+    name_en = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name="نام انگلیسی"
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name="فعال"
+    )
+
+    class Meta:
+        verbose_name = "طعم"
+        verbose_name_plural = "طعم‌ها"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Product(models.Model):
     """محصولات فروشگاه (پاد IQOS، دستگاه، لوازم جانبی و ...)"""
 
@@ -161,11 +186,13 @@ class Product(models.Model):
         null=True,
         verbose_name="تصویر اصلی",
     )
-    flavor = models.CharField(
-        max_length=100,
+    flavor = models.ForeignKey(
+        Flavor,
+        on_delete=models.SET_NULL,
+        null=True,
         blank=True,
-        verbose_name="طعم / طعم‌دهی",
-        help_text="مثلاً: منتول، توت‌فرنگی، تنباکو کلاسیک",
+        related_name="products",
+        verbose_name="معط"
     )
     compatibility = models.CharField(
         max_length=20,

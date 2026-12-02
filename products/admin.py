@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import Category, Product, ProductImage
-
+from .models import Category, Product, ProductImage, Flavor
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -88,6 +88,29 @@ class ProductImageInline(admin.TabularInline):
     extra = 1
     fields = ("image", "alt", "order")
 
+@admin.register(Flavor)
+class FlavorAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "name_en",
+        "is_active",
+    )
+
+    list_filter = (
+        "is_active",
+    )
+
+    search_fields = (
+        "name",
+        "name_en",
+    )
+
+    list_editable = (
+        "is_active",
+    )
+
+    list_per_page = 25
+    ordering = ("name",)
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -107,13 +130,29 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = (
         "category",
         "brand",
+        "flavor",
         "compatibility",
         "is_active",
         "is_featured",
         "is_available",
         "created_at",
     )
-    search_fields = ("name", "name_en", "sku", "slug", "flavor", "short_description", "brand")
+
+    search_fields = (
+        "name",
+        "name_en",
+        "sku",
+        "slug",
+        "flavor__name",
+        "flavor__name_en",
+        "short_description",
+        "brand",
+    )
+
+    autocomplete_fields = (
+        "category",
+        "flavor",
+    )
     prepopulated_fields = {"slug": ("name",)}
     list_editable = ("stock", "is_active", "is_featured", "is_available")
     readonly_fields = ("created_at", "updated_at", "final_price_display")

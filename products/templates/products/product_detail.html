@@ -76,11 +76,11 @@ https://housepod.ir/static/logo.png
         <section aria-label="گالری تصاویر کالا" class="lg:col-span-6 lg:sticky lg:top-24 bg-white rounded-3xl p-5 sm:p-6 border border-lavender-subtle shadow-sm relative">
 
             <div class="absolute top-5 left-5 z-10 flex flex-col gap-2">
-                <button type="button" id="wishlist-btn" data-product-id="{{ product.pk }}" aria-pressed="false" title="افزودن به علاقه‌مندی‌ها"
+                <button type="button" id="wishlist-btn" data-product-id="{{ product.pk }}" aria-pressed="false" title="افزودن به علاقهمندیها"
                         class="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md border border-lavender-subtle text-text-muted hover:text-vibrant-magenta shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95">
                     <span class="material-symbols-outlined text-xl">favorite</span>
                 </button>
-                <button type="button" id="share-btn" title="اشتراک‌گذاری"
+                <button type="button" id="share-btn" title="اشتراکگذاری"
                         class="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md border border-lavender-subtle text-text-muted hover:text-electric-purple shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95">
                     <span class="material-symbols-outlined text-xl">share</span>
                 </button>
@@ -220,7 +220,7 @@ https://housepod.ir/static/logo.png
                     <span class="inline-flex items-center gap-1.5 bg-white border border-lavender-subtle rounded-full px-3 py-1.5 text-xs">
                         <span class="material-symbols-outlined text-[16px] text-vibrant-magenta">local_florist</span>
                         <span class="text-text-muted">طعم:</span>
-                        <span class="font-bold text-text-primary">{{ product.flavor }}</span>
+                        <span class="font-bold text-text-primary">{{ product.flavor.name }}</span>
                     </span>
                     {% endif %}
                     <span class="inline-flex items-center gap-1.5 bg-white border border-lavender-subtle rounded-full px-3 py-1.5 text-xs">
@@ -270,7 +270,7 @@ https://housepod.ir/static/logo.png
                     <div class="flex flex-col items-center text-center p-2.5 rounded-xl bg-lavender-card">
                         <span class="material-symbols-outlined text-xl text-vibrant-magenta mb-1">verified_user</span>
                         <span class="text-[11px] font-bold text-text-primary">اصالت ۱۰۰٪</span>
-                        <span class="text-[10px] text-text-muted">کد اصالت‌سنجی</span>
+                        <span class="text-[10px] text-text-muted">کد اصالتسنجی</span>
                     </div>
                     <div class="flex flex-col items-center text-center p-2.5 rounded-xl bg-lavender-card">
                         <span class="material-symbols-outlined text-xl text-electric-cyan mb-1">support_agent</span>
@@ -329,7 +329,7 @@ https://housepod.ir/static/logo.png
                     </div>
                     {% endif %}
                     <div class="grid grid-cols-3 gap-4 p-4 bg-white">
-                        <dt class="font-bold text-text-muted">دسته‌بندی</dt>
+                        <dt class="font-bold text-text-muted">دستهبندی</dt>
                         <dd class="col-span-2 text-text-primary">{{ product.category.name }}</dd>
                     </div>
                     <div class="grid grid-cols-3 gap-4 p-4 bg-lavender-card/60">
@@ -339,7 +339,7 @@ https://housepod.ir/static/logo.png
                     {% if product.flavor %}
                     <div class="grid grid-cols-3 gap-4 p-4 bg-white">
                         <dt class="font-bold text-text-muted">طعم</dt>
-                        <dd class="col-span-2 text-text-primary">{{ product.flavor }}</dd>
+                        <dd class="col-span-2 text-text-primary">{{ product.flavor.name }}</dd>
                     </div>
                     {% endif %}
                     {% for row in specs %}

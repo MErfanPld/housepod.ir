@@ -62,7 +62,7 @@ class Flavor(models.Model):
         verbose_name="نام طعم"
     )
     name_en = models.CharField(
-        max_length=100,
+        max_length=1000,
         blank=True,
         verbose_name="نام انگلیسی"
     )

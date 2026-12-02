@@ -21,7 +21,7 @@ urlpatterns = [
 
     # جزئیات محصول با اسلاگ فارسی یا انگلیسی
     path(
-        "product/<str:slug>/",
+        "<str:slug>/",
         ProductDetailView.as_view(),
         name="product_detail",
     ),

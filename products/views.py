@@ -1,5 +1,3 @@
-
-from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404
 from django.views.generic import ListView, DetailView
@@ -16,15 +14,18 @@ class ProductListView(ListView):
     def get_category(self):
         slug = self.kwargs.get("category_slug")
         if slug:
-            return get_object_or_404(Category, slug=slug, is_active=True)
+            return get_object_or_404(
+                Category,
+                slug=slug,
+                is_active=True,
+            )
         return None
 
     def get_queryset(self):
-        qs = Product.objects.filter(
-            is_active=True
-        ).select_related(
-            "category",
-            "flavor",
+        qs = (
+            Product.objects.filter(is_active=True)
+            .select_related("category")
+            .prefetch_related("flavors")
         )
 
         self.category = self.get_category()
@@ -42,8 +43,6 @@ class ProductListView(ListView):
                 | Q(name_en__icontains=search_query)
                 | Q(brand__icontains=search_query)
                 | Q(sku__icontains=search_query)
-                | Q(flavor__name__icontains=search_query)
-                | Q(flavor__name_en__icontains=search_query)
             )
 
         # Brand filter
@@ -52,16 +51,22 @@ class ProductListView(ListView):
         if self.current_brand:
             qs = qs.filter(brand=self.current_brand)
 
-        # Flavor filter (ForeignKey ID)
-        self.current_flavor = self.request.GET.get("flavor", "").strip()
+        # Multiple flavor filters
+        self.current_flavors = self.request.GET.getlist("flavor")
 
-        if self.current_flavor.isdigit():
+        valid_flavor_ids = [
+            int(flavor_id)
+            for flavor_id in self.current_flavors
+            if flavor_id.isdigit()
+        ]
+
+        self.current_flavors = [str(pk) for pk in valid_flavor_ids]
+
+        if valid_flavor_ids:
             qs = qs.filter(
-                flavor_id=int(self.current_flavor),
-                flavor__is_active=True,
+                flavors__id__in=valid_flavor_ids,
+                flavors__is_active=True,
             )
-        else:
-            self.current_flavor = ""
 
         # Stock filter
         self.in_stock = self.request.GET.get("in_stock", "")
@@ -92,10 +97,12 @@ class ProductListView(ListView):
             "name": "name",
         }
 
-        ordering = sort_options.get(self.current_sort, "-created_at")
-        qs = qs.order_by(ordering, "-id")
+        ordering = sort_options.get(
+            self.current_sort,
+            "-created_at",
+        )
 
-        return qs.distinct()
+        return qs.order_by(ordering, "-id").distinct()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -104,9 +111,8 @@ class ProductListView(ListView):
 
         context["current_category"] = self.category
         context["search_query"] = request.GET.get("q", "").strip()
-
         context["current_brand"] = self.current_brand
-        context["current_flavor"] = self.current_flavor
+        context["current_flavors"] = self.current_flavors
 
         context["in_stock"] = self.in_stock
         context["price_min"] = self.price_min
@@ -114,15 +120,17 @@ class ProductListView(ListView):
         context["current_sort"] = self.current_sort
 
         # Active categories
-        context["categories"] = Category.objects.filter(
-            is_active=True
-        ).annotate(
-            product_count=Count(
-                "products",
-                filter=Q(products__is_active=True),
-                distinct=True,
+        context["categories"] = (
+            Category.objects.filter(is_active=True)
+            .annotate(
+                product_count=Count(
+                    "products",
+                    filter=Q(products__is_active=True),
+                    distinct=True,
+                )
             )
-        ).order_by("name")
+            .order_by("name")
+        )
 
         # Available brands
         context["brands"] = (
@@ -135,15 +143,19 @@ class ProductListView(ListView):
         )
 
         # Active flavors used by active products
-        context["flavors"] = Flavor.objects.filter(
-            is_active=True,
-            products__is_active=True,
-        ).distinct().order_by("name")
+        context["flavors"] = (
+            Flavor.objects.filter(
+                is_active=True,
+                products__is_active=True,
+            )
+            .distinct()
+            .order_by("name")
+        )
 
         # Total active products
-        context["total_active_products"] = Product.objects.filter(
-            is_active=True
-        ).count()
+        context["total_active_products"] = (
+            Product.objects.filter(is_active=True).count()
+        )
 
         # Active filter labels
         active_filters = []
@@ -153,12 +165,12 @@ class ProductListView(ListView):
                 "label": self.current_brand,
             })
 
-        if self.current_flavor:
-            flavor = Flavor.objects.filter(
-                pk=self.current_flavor
-            ).first()
+        if self.current_flavors:
+            selected_flavors = Flavor.objects.filter(
+                pk__in=self.current_flavors
+            )
 
-            if flavor:
+            for flavor in selected_flavors:
                 active_filters.append({
                     "label": flavor.name,
                 })
@@ -200,13 +212,10 @@ class ProductDetailView(DetailView):
     context_object_name = "product"
 
     def get_queryset(self):
-        return Product.objects.filter(
-            is_active=True
-        ).select_related(
-            "category",
-            "flavor",
-        ).prefetch_related(
-            "images",
+        return (
+            Product.objects.filter(is_active=True)
+            .select_related("category")
+            .prefetch_related("flavors", "images")
         )
 
     def get_context_data(self, **kwargs):
@@ -221,14 +230,15 @@ class ProductDetailView(DetailView):
                 category=product.category,
             )
             .exclude(pk=product.pk)
-            .select_related("category", "flavor")
-            .prefetch_related("images")
+            .select_related("category")
+            .prefetch_related("flavors", "images")
             .order_by("-is_featured", "-created_at")[:8]
         )
 
         # Active categories
-        context["categories"] = Category.objects.filter(
-            is_active=True
-        ).order_by("name")
+        context["categories"] = (
+            Category.objects.filter(is_active=True)
+            .order_by("name")
+        )
 
         return context

@@ -87,6 +87,11 @@ class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
     fields = ("image", "alt", "order")
+from django.contrib import admin
+from django.utils.html import format_html
+
+from .models import Category, Product, ProductImage, Flavor
+
 
 @admin.register(Flavor)
 class FlavorAdmin(admin.ModelAdmin):
@@ -109,8 +114,15 @@ class FlavorAdmin(admin.ModelAdmin):
         "is_active",
     )
 
-    list_per_page = 25
+    list_per_page = 50
     ordering = ("name",)
+
+
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 1
+    fields = ("image", "alt", "order")
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -127,6 +139,7 @@ class ProductAdmin(admin.ModelAdmin):
         "is_available",
         "created_at",
     )
+
     list_filter = (
         "category",
         "brand",
@@ -149,14 +162,29 @@ class ProductAdmin(admin.ModelAdmin):
         "brand",
     )
 
+    # هر دو فیلد در autocomplete فعال هستند
     autocomplete_fields = (
         "category",
         "flavor",
     )
-    prepopulated_fields = {"slug": ("name",)}
-    list_editable = ("stock", "is_active", "is_featured", "is_available")
-    readonly_fields = ("created_at", "updated_at", "final_price_display")
-    autocomplete_fields = ("category",)
+
+    prepopulated_fields = {
+        "slug": ("name",),
+    }
+
+    list_editable = (
+        "stock",
+        "is_active",
+        "is_featured",
+        "is_available",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+        "final_price_display",
+    )
+
     date_hierarchy = "created_at"
     ordering = ("-created_at",)
     list_per_page = 25
@@ -211,9 +239,11 @@ class ProductAdmin(admin.ModelAdmin):
         }),
     )
 
+    @admin.display(description="قیمت")
     def price_display(self, obj):
         if obj.pk is None or obj.price is None:
             return "—"
+
         if obj.has_discount and obj.discount_price is not None:
             return format_html(
                 '<span style="text-decoration: line-through; color: #888;">{}</span> '
@@ -221,14 +251,17 @@ class ProductAdmin(admin.ModelAdmin):
                 f"{obj.price:,.0f}",
                 f"{obj.discount_price:,.0f}",
             )
-        return f"{obj.price:,.0f} تومان"
-    price_display.short_description = "قیمت"
 
+        return f"{obj.price:,.0f} تومان"
+
+    @admin.display(description="قیمت نهایی")
     def final_price_display(self, obj):
         if obj.pk is None or obj.price is None:
             return "— (بعد از ذخیره محاسبه می‌شود)"
+
         final = obj.final_price
+
         if final is None:
             return "—"
+
         return f"{final:,.0f} تومان"
-    final_price_display.short_description = "قیمت نهایی"

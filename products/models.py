@@ -248,10 +248,14 @@ class Product(models.Model):
         if not self.slug:
             base_slug = slugify(self.name, allow_unicode=True)
             self.slug = base_slug
+
             counter = 1
-            while Product.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+            while Product.objects.filter(
+                slug=self.slug
+            ).exclude(pk=self.pk).exists():
                 self.slug = f"{base_slug}-{counter}"
                 counter += 1
+
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):

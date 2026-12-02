@@ -138,12 +138,13 @@ class ProductAdmin(admin.ModelAdmin):
         "is_featured",
         "is_available",
         "created_at",
+        "flavors_display"
     )
 
     list_filter = (
         "category",
         "brand",
-        "flavor",
+        "flavors",
         "compatibility",
         "is_active",
         "is_featured",
@@ -156,8 +157,8 @@ class ProductAdmin(admin.ModelAdmin):
         "name_en",
         "sku",
         "slug",
-        "flavor__name",
-        "flavor__name_en",
+        "flavors__name",
+        "flavors__name_en",
         "short_description",
         "brand",
     )
@@ -165,7 +166,7 @@ class ProductAdmin(admin.ModelAdmin):
     # هر دو فیلد در autocomplete فعال هستند
     autocomplete_fields = (
         "category",
-        "flavor",
+        "flavors",
     )
 
     prepopulated_fields = {
@@ -213,7 +214,7 @@ class ProductAdmin(admin.ModelAdmin):
         }),
         ("مشخصات محصول", {
             "fields": (
-                "flavor",
+                "flavors",
                 "compatibility",
                 "badge_1",
                 "badge_2",
@@ -265,3 +266,7 @@ class ProductAdmin(admin.ModelAdmin):
             return "—"
 
         return f"{final:,.0f} تومان"
+
+    @admin.display(description="طعم‌ها")
+    def flavors_display(self, obj):
+        return "، ".join(obj.flavors.values_list("name", flat=True)) or "—"        

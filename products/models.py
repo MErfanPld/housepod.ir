@@ -186,13 +186,11 @@ class Product(models.Model):
         null=True,
         verbose_name="تصویر اصلی",
     )
-    flavor = models.ForeignKey(
+    flavors = models.ManyToManyField(
         Flavor,
-        on_delete=models.SET_NULL,
-        null=True,
         blank=True,
         related_name="products",
-        verbose_name="معط"
+        verbose_name="اهمعط",
     )
     compatibility = models.CharField(
         max_length=20,
